@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- The mod's safety net for game updates no longer wraps the game's item and prefab startup methods, which Jotunn tracks; doing so could drop the game to a few frames a second. Nothing changes in play.
+
 ## 1.1.0
 
 - **Safer after game updates:** if an update breaks part of the mod (such as holding food and Rested, holding off raids or the Hammer highlight), only that part turns off and the log says which, in one line; the bubble still keeps monsters out. If the bubble itself breaks, the whole mod turns off cleanly instead of throwing errors.
