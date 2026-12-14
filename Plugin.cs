@@ -43,6 +43,8 @@ public class HomeBubblePlugin : BaseUnityPlugin
         ZoneManager.OnVanillaLocationsAvailable += BubblePrefab.AttachForceField;
 
         CommandManager.Instance.AddConsoleCommand(new StartSiegeCommand());
+
+        ConfigReload.Watch(this, Logger);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Unity message")]
@@ -58,6 +60,7 @@ public class HomeBubblePlugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        ConfigReload.Stop();
         BubbleMap.Destroy();
         _harmony?.UnpatchSelf();
     }
@@ -163,6 +166,9 @@ internal static class BubbleConfig
         LowFuelWarning = config.Bind("Warnings", "LowFuelWarning", 5,
             new ConfigDescription("Warn you when you are in or near a bubble with fewer bones than this. 0 turns the warning off.",
                 new AcceptableValueRange<int>(0, 1000)));
+
+        // The bubble's material and shell are made once, from these, when the world's locations load.
+        ConfigReload.NeedsRestart(Visibility, Tint, TintOpacity);
     }
 
     /// <summary>Bones used up per point of damage the bubble takes.</summary>
