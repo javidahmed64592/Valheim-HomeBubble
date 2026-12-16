@@ -37,6 +37,18 @@ internal static class BubbleSiege
     /// <summary>How far past its stand-off spot a monster can be and still attack, in metres.</summary>
     private const float StandTolerance = 0.5f;
 
+    /// <summary>
+    /// Within this distance of its stand-off spot a monster walks straight at it. Vanilla's <c>MoveTo</c> calls a
+    /// running monster there once it is a metre away, which is further out than it can attack from.
+    /// </summary>
+    private const float StraightWalkDistance = 2f;
+
+    /// <summary>
+    /// A monster whose lunge took it through the wall keeps backing off this many seconds after it is out again, or
+    /// until it is at its stand-off spot, so the next lunge doesn't take it as far in. Timed, as others may be in the way.
+    /// </summary>
+    private const float BackOffSeconds = 1f;
+
     /// <summary>Seconds from the start of a melee swing to when it lands on the wall.</summary>
     private const float MeleeHitDelay = 0.5f;
 
@@ -51,6 +63,7 @@ internal static class BubbleSiege
         public HomeBubbleZone Bubble;
         public float Until;
         public float StandOff;
+        public float BackOffUntil;
         public float HitAt = -1f;
         public float HitDamage;
         public Vector3 HitPoint;
@@ -141,6 +154,7 @@ internal static class BubbleSiege
         state.Bubble = bubble;
         state.Until = Time.time + BubbleConfig.SiegeSeconds.Value;
         state.StandOff = standOff;
+        state.BackOffUntil = 0f;
         state.HitAt = -1f;
         HomeBubblePlugin.Log.LogInfo(humanoid.m_name + " attacks the bubble, standing "
             + standOff.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " m out");
@@ -247,11 +261,24 @@ internal static class BubbleSiege
         // Anywhere from the wall out to a little past the stand-off spot will do, so a monster that arrives
         // slightly off it attacks rather than shuffling back and forth.
         float toWall = Utils.DistanceXZ(position, centre) - radius;
-        if (toWall < 0f || toWall > state.StandOff + StandTolerance)
+        if (toWall < 0f)
         {
+            state.BackOffUntil = Time.time + BackOffSeconds;
+        }
+
+        bool backingOff = toWall < state.StandOff && Time.time < state.BackOffUntil;
+        if (backingOff || toWall > state.StandOff + StandTolerance)
+        {
+            float tooFarOut = toWall - state.StandOff;
+            if (Mathf.Abs(tooFarOut) <= StraightWalkDistance)
+            {
+                ai.MoveTowards(tooFarOut > 0f ? -outward : outward, false);
+                return;
+            }
+
             Vector3 stand = centre + (outward * (radius + state.StandOff));
             stand.y = position.y;
-            _ = ai.MoveTo(dt, stand, StandTolerance * 0.5f, true);
+            _ = ai.MoveTo(dt, stand, 0f, true);
             return;
         }
 

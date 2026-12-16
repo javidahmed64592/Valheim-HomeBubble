@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Monsters no longer get stuck at the bubble:** monsters that followed you to a bubble often stopped just short of it, or just inside its edge after a swing, and stood there doing nothing. Now they all walk up to it and keep attacking until they lose interest.
+
 ## 1.2.0
 
 - **Settings apply live:** saving the config file applies the changes straight away, in game or on a server, without a restart. On a server, synced settings reach every player. The log lists the settings that changed. The bubble's look (`Distortion`, `Tint`, `TintOpacity`) still changes when the game restarts, and the log says so.
