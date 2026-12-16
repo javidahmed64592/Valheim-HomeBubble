@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The mod's safety net for game updates takes less time each frame. Nothing changes in play.
+
 ## 1.2.1
 
 - **Monsters no longer get stuck at the bubble:** monsters that followed you to a bubble often stopped just short of it, or just inside its edge after a swing, and stood there doing nothing. Now they all walk up to it and keep attacking until they lose interest.
