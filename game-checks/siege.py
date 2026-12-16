@@ -63,7 +63,7 @@ def the_bubble(game):
 
     height = game.state()["position"][1]
     for index, station in enumerate(STATIONS):
-        angle = index * math.pi / 2
+        angle = (index + 0.5) * math.pi / 2  # out of the way, and of the view, of the monsters
         game.move([x + 5 * math.cos(angle), height, z + 5 * math.sin(angle)])
         game.spawn(station, distance=0.5)
     game.move([x, height, z])
