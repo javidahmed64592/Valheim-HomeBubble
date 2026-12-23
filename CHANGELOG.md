@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2
 
 - The mod's safety net for game updates takes less time each frame. Nothing changes in play.
 
